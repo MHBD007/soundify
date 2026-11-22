@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safe_device/safe_device.dart';
 
 /// Result of the device integrity check (Part 1, item 6 of the doc).
 class DeviceSecurityStatus {
@@ -25,9 +24,9 @@ class DeviceSecurityStatus {
 class DeviceSecurityService {
   Future<DeviceSecurityStatus> check() async {
     try {
-      final rooted = await SafeDevice.isJailBroken;
-      final real = await SafeDevice.isRealDevice;
-      return DeviceSecurityStatus(isRooted: rooted, isEmulator: !real);
+      // safe_device removed: its Gradle build (AGP 7.2.2) is incompatible with AGP 9.
+      // Re-enable the real root/emulator checks once a compatible plugin is available.
+      return DeviceSecurityStatus.unknown;
     } catch (_) {
       return DeviceSecurityStatus.unknown;
     }

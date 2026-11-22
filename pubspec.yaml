@@ -30,7 +30,6 @@ dependencies:
 
   # Security
   local_auth: any
-  safe_device: any
 
   # Audio
   just_audio: any

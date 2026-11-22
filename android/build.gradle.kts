@@ -1,5 +1,8 @@
 allprojects {
     repositories {
+        // Mirrors first (see settings.gradle.kts), originals as fallback.
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
         google()
         mavenCentral()
     }

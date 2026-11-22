@@ -7,7 +7,8 @@ plugins {
 android {
     namespace = "ir.soundify.soundify"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // ndkVersion removed: no native code in this app and the NDK cannot be downloaded
+    // from dl.google.com on this network. Re-add `ndkVersion = flutter.ndkVersion` after installing the NDK.
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
