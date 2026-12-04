@@ -9,33 +9,12 @@ import '../data/playlist_repository.dart';
 /// Create (when [playlist] is null) or edit a playlist's name / description.
 Future<void> showPlaylistFormDialog(BuildContext context, {Playlist? playlist}) async {
   final container = ProviderScope.containerOf(context);
-  final name = TextEditingController(text: playlist?.name);
-  final desc = TextEditingController(text: playlist?.description);
-
-  final ok = await showDialog<bool>(
+  final result = await showDialog<(String, String)>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(playlist == null ? 'پلی‌لیست جدید' : 'ویرایش پلی‌لیست'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'نام')),
-          const SizedBox(height: 12),
-          TextField(controller: desc, decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)')),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('انصراف')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ذخیره')),
-      ],
-    ),
+    builder: (_) => _PlaylistForm(playlist: playlist),
   );
-
-  final newName = name.text.trim();
-  final newDesc = desc.text.trim();
-  name.dispose();
-  desc.dispose();
-  if (ok != true) return;
+  if (result == null) return;
+  final (newName, newDesc) = result;
   if (newName.isEmpty) {
     if (context.mounted) showSnack(context, 'نام پلی‌لیست نباید خالی باشد.');
     return;
@@ -82,4 +61,48 @@ Future<bool> confirmDeletePlaylist(BuildContext context, Playlist playlist) asyn
     if (context.mounted) showSnack(context, 'حذف انجام نشد.');
   }
   return false;
+}
+
+/// Dialog body. It owns its controllers, so they are disposed only after
+/// the dialog has left the widget tree (including its closing animation).
+class _PlaylistForm extends StatefulWidget {
+  const _PlaylistForm({this.playlist});
+  final Playlist? playlist;
+
+  @override
+  State<_PlaylistForm> createState() => _PlaylistFormState();
+}
+
+class _PlaylistFormState extends State<_PlaylistForm> {
+  late final name = TextEditingController(text: widget.playlist?.name);
+  late final desc = TextEditingController(text: widget.playlist?.description);
+
+  @override
+  void dispose() {
+    name.dispose();
+    desc.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.playlist == null ? 'پلی‌لیست جدید' : 'ویرایش پلی‌لیست'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(controller: name, decoration: const InputDecoration(labelText: 'نام')),
+          const SizedBox(height: 12),
+          TextField(controller: desc, decoration: const InputDecoration(labelText: 'توضیحات (اختیاری)')),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: const Text('انصراف')),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (name.text.trim(), desc.text.trim())),
+          child: const Text('ذخیره'),
+        ),
+      ],
+    );
+  }
 }
